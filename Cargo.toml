@@ -1,0 +1,82 @@
+[package]
+name = "flipper-zero-mcp"
+version = "0.1.0"
+edition = "2021"
+description = "MCP server for Flipper Zero over BLE with Ollama integration"
+license = "MIT"
+
+[dependencies]
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+futures = "0.3"
+
+# BLE — официальная обвязка BlueZ через D-Bus
+bluer = { version = "0.17", features = ["bluetoothd"] }
+
+# bluer 0.17 использует `dbus 0.9`, который по умолчанию линкует системный
+# libdbus-1. В минимальных rpmbuild/chroot окружениях libdbus-1 собран с
+# systemd и требует libsystemd.so.0, которого там нет. Фича `vendored`
+# собирает libdbus 1.14.4 из исходников статически и БЕЗ systemd.
+# Требуется только C-компилятор (cc/gcc).
+dbus = { version = "0.9", features = ["vendored"] }
+
+# Protobuf
+prost = "0.13"
+
+# MCP
+mcpkit = "0.5"
+
+# Ollama
+ollama-rs = { version = "0.3.6", default-features = false, features = ["rustls"] }
+
+# HTTP client
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# CLI
+clap = { version = "4", features = ["derive", "env"] }
+
+# Config
+toml = "0.8"
+directories = "5"
+figment = { version = "0.10", features = ["toml", "env"] }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Error handling
+thiserror = "2"
+anyhow = "1"
+
+# UUID
+uuid = { version = "1", features = ["v4"] }
+
+# Async traits
+async-trait = "0.1"
+
+schemars = "1.2"
+
+[dev-dependencies]
+mockall = "0.13"
+blurmock = "0.1"
+wiremock = "0.6"
+proptest = "1"
+tokio-test = "0.4"
+serial_test = "3"
+tempfile = "3"
+
+[build-dependencies]
+prost-build = "0.13"
+
+[features]
+default = ["real-ble"]
+mock-ble = []
+real-ble = []
+
+[profile.release]
+lto = true
+codegen-units = 1

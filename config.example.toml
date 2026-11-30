@@ -1,0 +1,48 @@
+# Пример конфигурации flipper-zero-mcp
+# Скопируйте в ~/.config/flipper-zero-mcp/config.toml
+# или передайте через --config /path/to/config.toml
+
+[ble]
+# PIN-код для сопряжения (если требуется)
+# pin = "123456"
+scan_timeout = 10
+use_mock = true
+device_name_prefix = "Control"
+
+[llm]
+# Провайдер: "ollama" | "openai"
+provider = "ollama"
+
+# Base URL API
+# Ollama локальный:       http://localhost:11434
+# Ollama удалённый:       http://192.168.1.10:11434
+# LM Studio:              http://localhost:1234
+# vLLM:                   http://localhost:8000
+base_url = "http://localhost:11434"
+
+# Имя модели
+# Ollama:  qwen2.5:3b, llama3.2:3b, mistral:7b, phi3:mini
+# OpenAI:  gpt-4o-mini, gpt-4o
+# LM Studio: local-model
+model = "qwen2.5:3b"
+
+# API-ключ (только для OpenAI-совместимых провайдеров)
+# api_key = "sk-..."
+
+# Температура сэмплирования (0.0 – 2.0)
+temperature = 0.7
+
+# Максимум токенов в ответе
+max_tokens = 2048
+
+# Таймаут запроса к LLM (секунды)
+timeout_secs = 120
+
+# Включить поддержку tool calling
+tool_calling = true
+
+# Системный промпт.
+# По умолчанию используется встроенный промпт из src/config.rs, который
+# требует опираться на CONFIRMED:/STILL_RUNNING: и не выдумывать успех.
+# Переопределяйте только если понимаете эти правила.
+# system_prompt = """..."""
