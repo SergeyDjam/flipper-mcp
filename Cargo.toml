@@ -71,6 +71,9 @@ tempfile = "3"
 
 [build-dependencies]
 prost-build = "0.13"
+# Bundled protoc: build works on CI runners and minimal chroots without
+# a system protobuf-compiler. PROTOC env still takes precedence.
+protoc-bin-vendored = "3"
 
 [features]
 default = ["real-ble"]

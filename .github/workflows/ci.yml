@@ -27,6 +27,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -61,6 +63,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -83,6 +87,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -123,6 +129,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -151,12 +159,12 @@ jobs:
 
           VERSION=$(awk -F'"' '/^version/{print $2; exit}' Cargo.toml)
           ARCH="${{ matrix.arch }}"
-          NAME="appspec-${VERSION}-linux-${ARCH}"
+          NAME="flipper-zero-mcp-${VERSION}-linux-${ARCH}"
           BIN="target/${{ matrix.target }}/release/flipper-zero-mcp"
 
           if [ ! -f "$BIN" ]; then
             echo "ERROR: binary not found at $BIN" >&2
-            find target -maxdepth 4 -name flipper-mcp -type f -exec ls -la {} \; || true
+            find target -maxdepth 4 -name flipper-zero-mcp -type f -exec ls -la {} \; || true
             exit 1
           fi
 
@@ -197,6 +205,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Sanity — версия из тега совпадает с Cargo.toml
         run: |

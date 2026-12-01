@@ -53,6 +53,13 @@ RUST_LOG=debug ./target/release/flipper-zero-mcp --config ./config.toml \
 - Имя запущенного приложения по RPC получить нельзя — только `locked: bool`.
 - `screen_frame` возвращает реальный кадр 128×64 в виде ASCII 64×32.
 
+## Сборка без системного `protoc`
+
+`build.rs` сначала пытается использовать системный `protoc` (как в RPM-сборке),
+а если его нет — встроенный `protoc` из `protoc-bin-vendored`. Поэтому GitHub
+Actions и минимальные chroot не требуют `protobuf-compiler`. Если переменная
+`PROTOC` задана, используется указанный бинарник.
+
 ## Линковка libdbus / libsystemd
 
 `bluer` использует `dbus 0.9`. По умолчанию он линкует системный

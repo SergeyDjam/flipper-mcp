@@ -32,8 +32,27 @@ fn main() -> Result<()> {
         proto_dir.display()
     );
 
-    prost_build::Config::new()
-        .out_dir(&out_dir)
+    let mut config = prost_build::Config::new();
+    config.out_dir(&out_dir);
+
+    // Если системный protoc есть (например, в RPM-сборке), используем его.
+    // Если нет (GitHub Actions, минимальный chroot) — берём vendored.
+    if std::env::var_os("PROTOC").is_none() && !system_protoc_available() {
+        match protoc_bin_vendored::protoc_bin_path() {
+            Ok(protoc) => {
+                println!("cargo:warning=Using vendored protoc: {}", protoc.display());
+                config.protoc_executable(protoc);
+            }
+            Err(e) => {
+                println!(
+                    "cargo:warning=protoc-bin-vendored unavailable ({e}); \
+                     falling back to system protoc"
+                );
+            }
+        }
+    }
+
+    config
         .compile_protos(&proto_files, &[&proto_dir])
         .expect("failed to compile protos");
 
@@ -91,6 +110,14 @@ fn main() -> Result<()> {
 
 fn write_stub(out_dir: &Path, content: &str) -> Result<()> {
     fs::write(out_dir.join("_all.rs"), content)
+}
+
+/// Проверяет, доступен ли системный `protoc` в PATH.
+fn system_protoc_available() -> bool {
+    std::process::Command::new("protoc")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success())
 }
 
 fn collect_proto_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
